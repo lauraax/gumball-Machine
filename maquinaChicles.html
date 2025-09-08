@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dispensador de Chicles Animado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            padding: 20px;
+            color: #fff;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        .dispenser {
+            position: relative;
+            width: 300px;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .machine {
+            position: relative;
+            width: 280px;
+            height: 450px;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            border-radius: 20px;
+            border: 10px solid #ff4757;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .window {
+            position: absolute;
+            top: 50px;
+            left: 40px;
+            width: 200px;
+            height: 300px;
+            background-color: rgba(173, 216, 230, 0.5);
+            border: 5px solid #70a1ff;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 10px;
+            overflow: hidden;
+        }
+        
+        .gum-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .gum-ball {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            animation: glow 2s infinite alternate;
+        }
+        
+        .knob {
+            position: absolute;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ff9f43, #ffd56b);
+            border-radius: 50%;
+            border: 5px solid #ff7f00;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s;
+        }
+        
+        .knob:hover {
+            transform: scale(1.05);
+        }
+        
+        .chute {
+            position: absolute;
+            bottom: 0;
+            left: 90px;
+            width: 100px;
+            height: 50px;
+            background: linear-gradient(to bottom, #a4b0be, #747d8c);
+            border: 5px solid #57606f;
+            border-bottom: none;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .output-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            min-height: 150px;
+            width: 100%;
+        }
+        
+        .output-title {
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .dispensed-gum {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            min-height: 80px;
+            padding: 10px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            width: 100%;
+        }
+        
+        .gum-ball-output {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            animation: appear 0.5s ease-out;
+        }
+        
+        .counter {
+            margin-top: 10px;
+            font-weight: bold;
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 500px;
+        }
+        
+        @keyframes glow {
+            0% { filter: brightness(1); }
+            100% { filter: brightness(1.3); }
+        }
+        
+        @keyframes appear {
+            0% { transform: scale(0); }
+            70% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes dispense {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(250px); }
+        }
+        
+        .falling-gum {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            animation: dispense 0.8s forwards;
+            z-index: 10;
+        }
+        
+        .flavor-selector {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .flavor-btn {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        .flavor-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🍬 Dispensador de Chicles Animado 🍬</h1>
+        
+        <div class="dispenser">
+            <div class="machine">
+                <div class="window">
+                    <div class="gum-stack" id="gumStack">
+                        <!-- Las bolas de chicle se generan con JavaScript -->
+                    </div>
+                </div>
+                <div class="knob" id="dispenseKnob">GIRAR</div>
+                <div class="chute"></div>
+            </div>
+        </div>
+        
+        <div class="output-area">
+            <div class="output-title">Chicles dispensados:</div>
+            <div class="dispensed-gum" id="outputArea">
+                <!-- Los chicles dispensados aparecerán aquí -->
+            </div>
+            <div class="counter">Total: <span id="counter">0</span></div>
+        </div>
+        
+        <div class="flavor-selector">
+            <button class="flavor-btn" style="background-color: #ff6b6b; color: white;" data-color="#ff6b6b">Fresa</button>
+            <button class="flavor-btn" style="background-color: #7bed9f; color: #333;" data-color="#7bed9f">Menta</button>
+            <button class="flavor-btn" style="background-color: #70a1ff; color: white;" data-color="#70a1ff">Arándano</button>
+            <button class="flavor-btn" style="background-color: #ffa502; color: #333;" data-color="#ffa502">Naranja</button>
+            <button class="flavor-btn" style="background-color: #df78ef; color: white;" data-color="#df78ef">Uva</button>
+        </div>
+        
+        <div class="instructions">
+            <p>Haz clic en el botón "GIRAR" para dispensar un chicle aleatorio.</p>
+            <p>Selecciona un sabor para que el próximo chicle sea de ese color.</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const gumStack = document.getElementById('gumStack');
+            const dispenseKnob = document.getElementById('dispenseKnob');
+            const outputArea = document.getElementById('outputArea');
+            const counterElement = document.getElementById('counter');
+            const flavorButtons = document.querySelectorAll('.flavor-btn');
+            
+            let counter = 0;
+            let selectedColor = null;
+            
+            // Colores disponibles para los chicles
+            const gumColors = ['#ff6b6b', '#7bed9f', '#70a1ff', '#ffa502', '#df78ef'];
+            const colorNames = {
+                '#ff6b6b': 'Fresa',
+                '#7bed9f': 'Menta',
+                '#70a1ff': 'Arándano',
+                '#ffa502': 'Naranja',
+                '#df78ef': 'Uva'
+            };
+            
+            // Crear chicles iniciales en el dispensador
+            function createInitialGums() {
+                for (let i = 0; i < 8; i++) {
+                    const gumBall = document.createElement('div');
+                    gumBall.className = 'gum-ball';
+                    gumBall.style.backgroundColor = gumColors[Math.floor(Math.random() * gumColors.length)];
+                    gumStack.appendChild(gumBall);
+                }
+            }
+            
+            // Dispensar un chicle
+            function dispenseGum() {
+                if (counter >= 20) {
+                    alert('¡El dispensador está vacío! Recargando...');
+                    counter = 0;
+                    outputArea.innerHTML = '';
+                }
+                
+                // Elegir color aleatorio o usar el seleccionado
+                const color = selectedColor || gumColors[Math.floor(Math.random() * gumColors.length)];
+                
+                // Crear elemento de chicle que cae
+                const fallingGum = document.createElement('div');
+                fallingGum.className = 'falling-gum';
+                fallingGum.style.backgroundColor = color;
+                fallingGum.style.left = `${100 + Math.random() * 30}px`;
+                fallingGum.style.top = '150px';
+                
+                document.querySelector('.machine').appendChild(fallingGum);
+                
+                // Cuando termine la animación de caída
+                setTimeout(() => {
+                    fallingGum.remove();
+                    
+                    // Agregar chicle al área de output
+                    const outputGum = document.createElement('div');
+                    outputGum.className = 'gum-ball-output';
+                    outputGum.style.backgroundColor = color;
+                    outputGum.title = colorNames[color];
+                    outputArea.appendChild(outputGum);
+                    
+                    // Actualizar contador
+                    counter++;
+                    counterElement.textContent = counter;
+                    
+                    // Eliminar un chicle del dispensador
+                    if (gumStack.firstChild) {
+                        gumStack.firstChild.remove();
+                    }
+                    
+                    // Agregar un nuevo chicle en la parte superior cada 3 dispensaciones
+                    if (counter % 3 === 0) {
+                        const newGum = document.createElement('div');
+                        newGum.className = 'gum-ball';
+                        newGum.style.backgroundColor = gumColors[Math.floor(Math.random() * gumColors.length)];
+                        gumStack.appendChild(newGum);
+                    }
+                }, 800);
+            }
+            
+            // Configurar evento para el botón de dispensar
+            dispenseKnob.addEventListener('click', function() {
+                // Añadir efecto de giro al botón
+                this.style.transform = 'rotate(360deg)';
+                this.style.transition = 'transform 0.5s';
+                
+                // Dispensar chicle después de un breve retraso
+                setTimeout(() => {
+                    dispenseGum();
+                    this.style.transform = 'rotate(0deg)';
+                }, 300);
+            });
+            
+            // Configurar eventos para los botones de sabor
+            flavorButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    selectedColor = this.getAttribute('data-color');
+                    
+                    // Resaltar el botón seleccionado
+                    flavorButtons.forEach(btn => {
+                        btn.style.boxShadow = 'none';
+                        btn.style.border = 'none';
+                    });
+                    this.style.boxShadow = '0 0 0 3px white';
+                    this.style.border = '2px solid white';
+                });
+            });
+            
+            // Inicializar el dispensador
+            createInitialGums();
+        });
+    </script>
+</body>
+</html>
